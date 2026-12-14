@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "envparity"
+version = "1.0.0"
+description = "Catch .env drift before it breaks a deploy: missing, extra and duplicate keys, empty values and secrets in your example file."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "mohamedkorsane" }]
+keywords = ["dotenv", "env", "environment-variables", "ci", "pre-commit", "configuration", "secrets", "linter"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+envparity = "envparity.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mohamedkorsane/envparity"
+Repository = "https://github.com/mohamedkorsane/envparity"
+Issues = "https://github.com/mohamedkorsane/envparity/issues"
+Changelog = "https://github.com/mohamedkorsane/envparity/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+envparity = ["py.typed"]

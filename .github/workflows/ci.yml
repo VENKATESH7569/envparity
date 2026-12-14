@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install package
+        run: python -m pip install .
+      - name: Unit + CLI tests
+        run: python -m unittest discover -s tests -v
+      - name: Installed CLI works
+        run: envparity --version
+      - name: Dogfood check on the fixtures directory
+        run: |
+          mkdir -p /tmp/dogfood && cd /tmp/dogfood
+          printf 'DEBUG=true\nAPI_TOKEN=\n' > .env.example
+          printf 'DEBUG=true\nAPI_TOKEN=\n' > .env
+          envparity check

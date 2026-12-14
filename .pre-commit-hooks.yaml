@@ -1,0 +1,7 @@
+- id: envparity
+  name: envparity (env drift check)
+  description: Fail when .env and .env.example drift apart, or when a secret is committed to the example file.
+  entry: envparity check
+  language: python
+  pass_filenames: false
+  files: '(^|/)\.env(\.(example|sample|template))?$'

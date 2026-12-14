@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a new check, flag or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What failure mode are you trying to catch?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed CLI / output
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This can be done with the standard library only
+        - label: I am willing to open a PR

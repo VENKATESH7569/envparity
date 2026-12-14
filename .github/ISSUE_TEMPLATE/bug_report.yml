@@ -1,0 +1,30 @@
+name: Bug report
+description: A false positive, false negative, crash, or wrong exit code
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `envparity --version`
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Use fake values only — never paste a real .env or real secrets.
+      placeholder: |
+        .env.example:
+        FOO=
+        .env:
+        BAR=1
+        Command: envparity check
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
