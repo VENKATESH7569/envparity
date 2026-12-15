@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 from .parser import (
@@ -83,6 +84,18 @@ def _render(report: Report, paint: Painter, *, quiet: bool = False, github: bool
         print(f"  {paint.dim('· ' + ', '.join(summary))}")
 
 
+def _append_missing(path: str, keys: list[str]) -> None:
+    """Append placeholders without translating or rewriting existing bytes."""
+    with open(path, "rb") as source:
+        original = source.read()
+    match = re.search(rb"\r\n|\r|\n", original)
+    newline = match.group() if match else b"\n"
+    prefix = b"" if not original or original.endswith((b"\n", b"\r")) else newline
+    lines = [b"# Added by envparity", *(key.encode("utf-8") + b"=" for key in keys)]
+    with open(path, "ab") as target:
+        target.write(prefix + newline.join(lines) + newline)
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     paint = Painter(_supports_color(sys.stdout) and not args.no_color)
 
@@ -105,7 +118,15 @@ def cmd_check(args: argparse.Namespace) -> int:
             print(f"envparity: env file not found: {env_path}", file=sys.stderr)
             return 2
         try:
-            reports.append(check_files(example_path, env_path, strict=args.strict, allow_extra=not args.no_extra))
+            report = check_files(example_path, env_path, strict=args.strict, allow_extra=not args.no_extra)
+            if args.fix:
+                count = len(report.missing)
+                if count and not args.dry_run:
+                    _append_missing(env_path, report.missing)
+                    report = check_files(example_path, env_path, strict=args.strict, allow_extra=not args.no_extra)
+                action = "would append" if args.dry_run else "appended"
+                print(f"{env_path}: {action} {count} empty key(s)")
+            reports.append(report)
         except OSError as exc:
             print(f"envparity: {exc}", file=sys.stderr)
             return 2
@@ -174,6 +195,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         help="env file to check (repeatable, default: .env)",
     )
+    check.add_argument("--fix", action="store_true", help="append missing keys with empty values")
+    check.add_argument("--dry-run", action="store_true", help="preview --fix without writing")
     check.add_argument("--strict", action="store_true", help="treat warnings as failures")
     check.add_argument("--no-extra", action="store_true", help="treat keys missing from the example as errors")
     check.add_argument("--json", action="store_true", help="machine-readable output")
@@ -194,6 +217,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.func is cmd_check:
+        if args.fix and args.json:
+            parser.error("--fix cannot be combined with --json")
+        if args.dry_run and not args.fix:
+            parser.error("check --dry-run requires --fix")
     return args.func(args)
 
 

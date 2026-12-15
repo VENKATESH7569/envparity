@@ -50,6 +50,15 @@ envparity init --dry-run
 envparity init            # writes .env.example, refuses to overwrite without --force
 ```
 
+### Append missing keys
+
+Use `envparity check --fix --dry-run` to preview counts without changing files.
+The preview keeps the normal check exit status. Run `envparity check --fix`
+to append empty placeholders in template order and check the resulting files.
+Existing lines and values stay untouched. Fill in the placeholders yourself.
+Empty values still trigger warnings and can fail `--strict`. The `--fix`
+option cannot be combined with `--json`.
+
 ### Example
 
 ```
@@ -129,7 +138,6 @@ CI runs the suite on Python 3.9, 3.11 and 3.13.
 ## Roadmap
 
 - `.envparity.toml` for per-project rules (ignore lists, required-value patterns)
-- `--fix` to add missing keys with empty values (never writes secrets)
 - SARIF output for GitHub code scanning
 - Shell completion
 

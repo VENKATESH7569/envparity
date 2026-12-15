@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
 import tempfile
@@ -142,6 +143,34 @@ class CliTests(unittest.TestCase):
     def write(self, name, body):
         with open(os.path.join(self.dir, name), "w", encoding="utf-8") as fh:
             fh.write(body)
+
+    def test_fix_preserves_bytes_and_appends_only_missing_keys(self):
+        self.write(".env.example", "A=1\nB=template_value\nC=3\n")
+        path = Path(self.dir) / ".env"
+        for newline in (b"\r\n", b"\n"):
+            for ending in (newline, b""):
+                with self.subTest(newline=newline, ending=ending):
+                    original = b"# keep" + newline + b"A=local_value" + ending
+                    path.write_bytes(original)
+                    result = run_cli(["check", "--fix"], self.dir)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("appended 2", result.stdout)
+                    self.assertNotIn("template_value", result.stdout + result.stderr)
+                    expected = newline.join([b"# keep", b"A=local_value", b"# Added by envparity", b"B=", b"C=", b""])
+                    self.assertEqual(path.read_bytes(), expected)
+                    again = run_cli(["check", "--fix"], self.dir)
+                    self.assertIn("appended 0", again.stdout)
+                    self.assertEqual(path.read_bytes(), expected)
+
+    def test_fix_preview_and_incompatible_flags_do_not_write(self):
+        path = Path(self.dir) / ".env"
+        path.write_bytes(b"")
+        result = run_cli(["check", "--fix", "--dry-run"], self.dir)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("would append 2", result.stdout)
+        for flags in (["--fix", "--json"], ["--dry-run"]):
+            self.assertEqual(run_cli(["check", *flags], self.dir).returncode, 2)
+        self.assertEqual(path.read_bytes(), b"")
 
     def test_clean_check(self):
         result = run_cli(["check"], self.dir)

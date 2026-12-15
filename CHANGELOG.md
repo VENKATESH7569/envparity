@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add check --fix and its dry-run preview for missing keys.
+
 ## [1.0.0] — 2026-12-14
 
 ### Added
